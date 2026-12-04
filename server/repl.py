@@ -31,6 +31,9 @@ from .utils import is_blank
 
 log_lock = asyncio.Lock()
 
+# Longest line accepted from the REPL: one Lean message can exceed asyncio's 64 KiB default.
+REPL_LINE_LIMIT = 64 * 1024 * 1024
+
 
 async def log_snippet(uuid: UUID, snippet_id: str, code: str) -> None:
     if settings.environment == Environment.prod:
@@ -181,6 +184,7 @@ class Repl:
             *command,
             cwd=settings.project_dir,
             env=env,
+            limit=REPL_LINE_LIMIT,
             stdin=asyncio.subprocess.PIPE,
             stdout=asyncio.subprocess.PIPE,
             # Upstream piped stderr and never read the pipe, while `send` reads error_file,
